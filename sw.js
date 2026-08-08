@@ -1,6 +1,8 @@
-const CACHE = 'phonics-v1';
+const CACHE = 'phonics-v2'; // 版本号改成了 v2
 const ASSETS = [
-  './', './index.html', './data/phonics-flat.json',
+  './',
+  './index.html',
+  './data/phonics-flat.json',
   './js/data-loader.worker.js'
 ];
 self.addEventListener('install', e => {
