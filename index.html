@@ -107,34 +107,23 @@
 </div>
 
 <script>
-    const REPO_OWNER = "zhouzhoudd33";
-    const REPO_NAME = "yiyi.github.io";
+    // 移除了 REPO_OWNER 和 REPO_NAME，不再依赖 jsdelivr CDN
     let currentPhonics = {}; let currentGradeName = ""; let currentWordKeys = []; let currentIndex = 0;
 
     async function loadGradeList() {
-        try {
-            // 通过 jsdelivr CDN 读取自动生成的清单文件，极速且稳定
-            const res = await fetch(`https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@main/data/manifest.json`);
-            if (!res.ok) throw new Error("清单加载失败");
-            const files = await res.json();
-            
-            const box = document.getElementById("gradeButtons");
-            box.innerHTML = "";
-            if (!files || files.length === 0) {
-                box.innerHTML = '<div style="color:red; font-size:14px;">未在 data 文件夹找到词库</div>';
-                return;
-            }
-            files.forEach(file => {
-                const btn = document.createElement("button");
-                btn.className = "grade-btn";
-                btn.textContent = file.name;
-                const fileUrl = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@main/data/${encodeURIComponent(file.file)}`;
-                btn.onclick = () => loadGrade(fileUrl, file.name, btn);
-                box.appendChild(btn);
-            });
-        } catch (err) {
-            document.getElementById("gradeButtons").innerHTML = '<div style="color:red; font-size:14px;">词库列表加载失败，请稍后刷新</div>';
-        }
+        const box = document.getElementById("gradeButtons");
+        box.innerHTML = "";
+        
+        // 直接硬编码生成一个按钮，指向仓库里已有的词库文件
+        // 使用相对路径 './data/phonics-flat.json' 确保在子目录部署时也能正确加载
+        const btn = document.createElement("button");
+        btn.className = "grade-btn active"; // 默认选中
+        btn.textContent = "核心高频 120 词";
+        btn.onclick = () => loadGrade('./data/phonics-flat.json', "核心高频 120 词", btn);
+        box.appendChild(btn);
+        
+        // 自动触发点击，直接加载词库，无需用户手动点
+        btn.click();
     }
 
     async function loadGrade(url, name, btn) {
@@ -142,7 +131,7 @@
         if(btn) btn.classList.add("active");
         try {
             const res = await fetch(url);
-            if (!res.ok) throw new Error("网络错误");
+            if (!res.ok) throw new Error("网络错误或文件不存在");
             currentPhonics = await res.json();
             currentGradeName = name;
             currentWordKeys = Object.keys(currentPhonics);
@@ -151,7 +140,8 @@
             currentIndex = 0;
             displayCurrentWord();
         } catch (err) {
-            alert("加载词库内容失败，请检查网络");
+            alert("加载词库内容失败: " + err.message);
+            console.error("加载词库失败:", err);
         }
     }
 
